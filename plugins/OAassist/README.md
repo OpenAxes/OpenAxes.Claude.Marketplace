@@ -294,7 +294,7 @@ The rules that remove every known surprise:
 | `TLS_CERT_FILE` | _(unset)_ | PEM certificate the engine serves HTTPS with. Set together with `TLS_KEY_FILE`; unset = plain HTTP, exactly as before. Closes the cleartext LAN hop between the edge and the engine. |
 | `TLS_KEY_FILE` | _(unset)_ | PEM private key for `TLS_CERT_FILE`. Required whenever the certificate is set. |
 | `TLS_CLIENT_CA` | _(unset)_ | PEM CA bundle; when set, every peer (the edge, or a direct caller) must present a certificate chained to it or the TLS handshake fails. Requires `TLS_CERT_FILE`. Note the two layers: the TLS layer verifies the **peer's** chain, while the per-token thumbprint check (`issue-token --cert-thumbprint`) reads the **app's** certificate the edge forwards in `X-ARR-ClientCert` on the activity routes. |
-| `RATE_LIMIT_ENABLED` | `true` | Per-token rate limiting on the paths that can reach a model (`/v1/ask`, `/v1/suggest-questions`, `/mcp`). Over a limit the caller gets `429` with `Retry-After` and the `rule` that fired. `false` disables the layer entirely. Design: [docs/RATE_LIMITING.md](docs/RATE_LIMITING.md). |
+| `RATE_LIMIT_ENABLED` | `true` | Per-token rate limiting on the paths that can reach a model (`/v1/ask`, `/v1/suggest-questions`, `/mcp`, `/v1/builder/generate`). Over a limit the caller gets `429` with `Retry-After` and the `rule` that fired. `false` disables the layer entirely. Design: [docs/RATE_LIMITING.md](docs/RATE_LIMITING.md). |
 | `RATE_LIMIT_PER_MINUTE` | `60` | Requests per token per sliding minute. Stops a retry/render loop inside a minute. Install default — a credential can carry its own number (`issue-token --per-minute`), because client A and client B did not buy the same license. |
 | `RATE_LIMIT_PER_DAY` | `5000` | Requests per token per day. Guards the bill: 60/min alone still allows 86,400 calls a day. Per-credential override: `issue-token --per-day`. |
 | `RATE_LIMIT_CONCURRENT` | `8` | Concurrent in-flight requests per token, so one caller cannot occupy every worker while others wait. Per-credential override: `issue-token --concurrent`. |
@@ -456,6 +456,7 @@ curl http://localhost:8000/healthz
 ### Other endpoints
 
 - `POST /v1/suggest` and `POST /v1/suggest-questions` — optional context-driven suggestion plugins; contract in [`docs/API_INTEGRATION_QUICKSTART.md`](docs/API_INTEGRATION_QUICKSTART.md).
+- `POST /v1/builder/generate` — one JSON object written to the caller's schema, in one model call; it takes a builder token (`issue-token <label> --builder`) and stores no text. See [`docs/BUILDER.md`](docs/BUILDER.md).
 - `GET /v1/history` — recent query-log entries; `GET /v1/history/stats` — the same log counted by app, module, screen and day.
 - `POST /v1/activity` — the apps deliver what their users did, in the envelope OAassist defines, using a token bound to their app. Prototype; contract in [`docs/API_INTEGRATION_QUICKSTART.md`](docs/API_INTEGRATION_QUICKSTART.md), and the .NET client that speaks it lives in [`sdk/`](sdk/).
 - Document, app, and config management (`/v1/apps`, `/v1/documents*`, `GET`/`PUT /v1/config`) — used by the web complement; see [`docs/COMPLEMENT.md`](docs/COMPLEMENT.md).
