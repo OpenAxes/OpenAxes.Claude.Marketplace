@@ -412,7 +412,7 @@ database to repair.
 
 All endpoints return JSON. The service listens on port 8000. When `AUTH_ENABLED=true`, add `-H "Authorization: Bearer <token>"` to the `/v1/*` calls below.
 
-> Integrating another app into OAassist via the REST API? See [`docs/API_INTEGRATION_QUICKSTART.md`](docs/API_INTEGRATION_QUICKSTART.md) for the full request/response contract, including authentication, the optional `version` filter, and the `user` / `page` caller-context fields.
+> Is your app going to use OAassist? Start with [`docs/DEVELOPERS.md`](docs/DEVELOPERS.md): short, with what's new. Integrating another app into OAassist via the REST API? See [`docs/API_INTEGRATION_QUICKSTART.md`](docs/API_INTEGRATION_QUICKSTART.md) for the full request/response contract, including authentication, the optional `version` filter, and the `user` / `page` caller-context fields.
 
 ### `POST /v1/ask`
 
